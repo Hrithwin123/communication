@@ -9,9 +9,11 @@
 
 int fd;
 char *ip;
+int free_list;
 
 void open_receiver() {
     
+    free_list = open("/tmp/freelist", O_CREAT | O_RDWR | O_APPEND, 0666);
     ip = get_ip();
 
     if(strcmp(ip, "0.0.0.0") == 0) {
@@ -26,6 +28,8 @@ void open_receiver() {
     sprintf(path, "/tmp/%s", ip);
 
     fd = open(path, O_CREAT | O_RDWR, 0666);
+    
+    
 
 }
 
@@ -53,6 +57,8 @@ char receive_bit() {
 
 void close_receiver() {
     close(fd);
+    write(free_list, ip, 16);
+    write(free_list, "\n", 1);
 }
 
 
